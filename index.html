@@ -541,6 +541,7 @@ display:grid;grid-template-columns:.75fr 1fr;gap:40px;box-shadow:10px 12px 0 #00
 
 
 /* LIVE VOTING STANDINGS */
+#vote-live[hidden]{display:none}
 .vote-live{border-top:1px solid #171713;margin-top:64px;padding:46px 0 62px}
 .vote-live-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:28px}
 .vote-live h2{font:400 48px/.9 "Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.045em;margin:0}
@@ -994,7 +995,7 @@ display:grid;grid-template-columns:.75fr 1fr;gap:40px;box-shadow:10px 12px 0 #00
 </div>
 <a class="archive-more" href="archive.html">Открыть остальной архив</a>
 </section>
-<section aria-label="Текущие результаты голосования" class="vote-live" id="vote-live">
+<section aria-label="Текущие результаты голосования" class="vote-live" id="vote-live" hidden>
 <div class="vote-live-head"><h2>Как голосует<br/>клуб?</h2><div class="vote-live-meta"><b id="voter-count">—</b> участников<br/>проголосовало</div></div>
 <div class="vote-stats-sheet"><div class="vote-columns">
 <div class="vote-board" id="large-results"><h3>Крупная форма</h3><div class="vote-row" data-vote-book="babel-odessa"><span class="vote-name">Одесские рассказы</span><span class="vote-line"><i></i></span><b class="vote-num">0</b></div>
@@ -1031,6 +1032,7 @@ const VOTE_BOOKS={
  small:[['joyce-dead', 'Мёртвые'], ['lovecraft-dunwich', 'Ужас Данвича'], ['mann-clown', 'Паяц'], ['brodsky-eclogue-5', 'Эклога 5-я [летняя]'], ['borges-tlon', 'Тлён, Укбар, Орбис Терциус']]
 };
 async function loadVoteResults(){
+ if(document.getElementById("vote-live")?.hidden!==false)return;
  try{
   const r=await fetch(`${SB_URL}/rest/v1/book_votes?voting_id=eq.${VOTING_ID}&select=participant_id,category,book_id`,{headers:SB_HEADERS});
   if(!r.ok) throw new Error(await r.text());
