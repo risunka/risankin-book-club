@@ -914,18 +914,68 @@ display:grid;grid-template-columns:.75fr 1fr;gap:40px;box-shadow:10px 12px 0 #00
   .announcement-star svg{width:42px;height:42px}
   .announcement-button{display:flex;justify-content:center}
 }
+
+#now:after,#now .von-caption:before,#now .paper-note:after{content:none}
+.publisher-cover-v2{display:block;width:100%;height:100%;overflow:hidden}
+.poster-key-v2{position:absolute;right:13px;bottom:10px;width:50px;height:auto;color:#a93e31;pointer-events:none}
+.poster-window-v2{position:absolute;right:7px;top:calc(100% + 13px);width:73px;height:auto;color:#244f69;pointer-events:none}
+@media(max-width:700px){.poster-key-v2{right:7px;width:41px}.poster-window-v2{right:0;width:63px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <nav><b>РКК</b><div class="links"><a href="#read">Мы прочитали</a><a href="voting.html">Голосование</a><a href="stats.html">Статистика</a></div><a href="what-to-read.html">Что почитать?</a> <a href="library.html">Библиотека клуба</a> <a href="previously.html">Ранее в клубе</a> <a href="account.html">Личный кабинет</a></nav>
-<aside aria-label="Открыто голосование до 22 ноября" class="voting-announcement"><div aria-hidden="true" class="announcement-star"><svg viewBox="0 0 72 72" width="60" height="60" aria-hidden="true" focusable="false" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M36 7V65M7 36H65M15.5 15.5L56.5 56.5M56.5 15.5L15.5 56.5" stroke="currentColor" stroke-width="5" stroke-linecap="square"/><circle cx="36" cy="36" r="4" fill="currentColor"/></svg></div><div class="announcement-copy"><div class="announcement-label">Выпуск № 11 · Книжный клуб выбирает</div><div class="announcement-title">Голосование открыто <em>до 22 ноября</em></div><p>Выбираем следующие произведения крупной и малой формы. Успей оставить свой голос до конца 22 ноября.</p></div><a class="announcement-button" href="voting.html">Перейти к голосованию <svg class="announcement-arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 19L19 5M8 5h11v11" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"/></svg></a></aside>
 <header class="hero">
 <h1>Рисанкин<br/>Книжный Клуб</h1>
 <div class="scribble"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 2v28M2 16h28M6 6l20 20M26 6L6 26" stroke="currentColor" stroke-width="1.6"/></svg> книжный архив</div>
 </header>
 
 
+<section class="meeting collage-meeting" id="now">
+  <div class="meeting-kicker">СЛЕДУЮЩАЯ ВСТРЕЧА</div>
+  <div class="meeting-date"><time datetime="2026-12-18T19:00:00+03:00">18 ДЕКАБРЯ · 19:00</time></div>
+
+
+
+  <div class="reading-collage">
+    <article class="collage-book vonnegut">
+      <div class="collage-cover red-frame">
+        <img src="coraline-ast.jpg" alt="Нил Гейман — Коралина">
+      </div>
+      <div class="book-caption von-caption">
+        <h3>Коралина</h3><div>Крупная форма</div>
+        <p>Нил Гейман</p><svg class="poster-key-v2" viewBox="0 0 64 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 17 14 6 25 17 14 28ZM25 17h34v6h-5v-6m-7 0v5h-5v-5M10 17l4-4 4 4-4 4Z"/></svg>
+      </div>
+    </article>
+
+    <article class="collage-book dick">
+      <div class="paper-note">
+        <h3>Мёртвые</h3><div>Малая форма</div>
+        <p>Джеймс Джойс</p>
+      </div>
+      <div class="collage-cover blue-frame">
+        <svg class="publisher-cover-v2" viewBox="547 340 1346 1744" role="img" aria-label="Джеймс Джойс — Мёртвые. Обложка New Island Books"><image href="the-dead-new-island.webp" width="2500" height="2500"/></svg><svg class="poster-window-v2" viewBox="0 0 90 45" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 33V7h31v26M31.5 8v22M17 19h29M12 35h40M12 31c4-3 6 2 10 0s7 2 12 0 8 2 14 0m14-13 7-3m-2 14 10-4"/></svg>
+      </div>
+    </article>
+  </div>
+
+</section>
+<section class="live-rsvp" id="rsvp">
+ <div class="rsvp-paper">
+  <div class="rsvp-kicker"><time datetime="2026-12-18T19:00:00+03:00">Пятница, 18 декабря 2026 · 19:00 МСК</time></div>
+  <h2>Ты будешь?</h2>
+  <div class="rsvp-actions">
+   <button type="button" data-answer="yes" aria-pressed="false">Буду</button>
+   <button type="button" data-answer="no" aria-pressed="false">Не буду</button>
+  </div>
+  <div id="rsvp-status" role="status">Выбери ответ — его потом можно изменить.</div>
+  <div data-who></div>
+ </div>
+ <div class="rsvp-counts">
+  <div><b id="yes-count">—</b><span>будут</span></div>
+  <div><b id="no-count">—</b><span>не будут</span></div>
+ </div>
+</section>
 <section class="read-library real-books" id="read">
 <h2 class="section-title">Мы прочитали</h2>
 <div class="archive-stamp"><b>18 книг</b><span>средняя оценка 7,5</span></div>
@@ -1004,57 +1054,18 @@ async function loadVoteResults(){
 document.addEventListener("DOMContentLoaded",()=>{loadVoteResults();});
 </script>
 
-<script id="top-eight-logic">
-/* Обновление главной клубной полки по фактическим оценкам, без изменения личных полок. */
-(()=>{'use strict';
-const ratedBooks=[{"id":"book-275acca99856","title":"Звёздный билет","author":"В. Аксёнов","page":"star-ticket.html","base":9.6,"ratingIds":["book-275acca99856","star-ticket"],"spineClass":"pb9"},{"id":"book-0d3417e98698","title":"Отель «У погибшего альпиниста»","author":"Стругацкие","page":"hotel.html","base":9.0,"ratingIds":["book-0d3417e98698","hotel"],"spineClass":"pb1"},{"id":"book-9ea2ceb546c7","title":"Унесённые ветром","author":"М. Митчелл","page":"gone-with-the-wind.html","base":8.8,"ratingIds":["book-9ea2ceb546c7","gone-with-the-wind"],"spineClass":"pb2"},{"id":"book-128ea9287192","title":"Бедный принц","author":"А. Куприн","page":"poor-prince.html","base":8.3,"ratingIds":["book-128ea9287192","poor-prince"],"spineClass":"pb3"},{"id":"book-796a9b734d3b","title":"Чтец","author":"Б. Шлинк","page":"reader.html","base":8.2,"ratingIds":["book-796a9b734d3b","reader"],"spineClass":"pb4"},{"id":"book-a63c44b42961","title":"Бойцовский клуб","author":"Ч. Паланик","page":"fight-club.html","base":8.0,"ratingIds":["book-a63c44b42961","fight-club"],"spineClass":"pb5"},{"id":"book-af6fa7337ee9","title":"Дядя Ваня","author":"А. Чехов","page":"uncle-vanya.html","base":8.0,"ratingIds":["book-af6fa7337ee9","uncle-vanya"],"spineClass":"pb6"},{"id":"book-62a0bcbf4766","title":"Мы вам всё припомним","author":"Ф. Дик","page":"we-can-remember-it-for-you-wholesale.html","base":7.6,"ratingIds":["book-62a0bcbf4766","we-can-remember-it-for-you-wholesale"],"spineClass":"pb7"},{"id":"book-110ec416d51e","title":"Сжечь сарай","author":"Х. Мураками","page":"burn-the-barn.html","base":7.5,"ratingIds":["book-110ec416d51e","burn-the-barn"],"spineClass":"pb8"},{"id":"book-186c9b6e72ef","title":"Если все кошки в мире исчезнут","author":"Г. Кавамура","page":"if-cats-disappeared.html","base":7.5,"ratingIds":["book-186c9b6e72ef","if-cats-disappeared"],"spineClass":"pb11"},{"id":"book-c7fc6196cd2a","title":"Йеллоуфейс","author":"Р. Куанг","page":"yellowface.html","base":7.4,"ratingIds":["book-c7fc6196cd2a","yellowface"],"spineClass":"pb12"},{"id":"book-7bd1d58140f9","title":"Времетрясение","author":"К. Воннегут","page":"timequake.html","base":7.3,"ratingIds":["book-7bd1d58140f9","timequake"],"spineClass":"pb13"},{"id":"book-4a1f5397047e","title":"Танцующий Шива","author":"В. Шукшин","page":"dancing-shiva.html","base":6.8,"ratingIds":["book-4a1f5397047e","dancing-shiva"],"spineClass":"pb14"},{"id":"book-c77447760a38","title":"Занятой человек","author":"В. Набоков","page":"busy-man.html","base":6.8,"ratingIds":["book-c77447760a38","busy-man"],"spineClass":"pb15"},{"id":"book-345963e5d031","title":"Некромент","author":"В. Пелевин","page":"necroment.html","base":6.6,"ratingIds":["book-345963e5d031","necroment"],"spineClass":"pb16"},{"id":"book-790ed68d8cd6","title":"Всё лето в один день","author":"Р. Брэдбери","page":"all-summer-in-a-day.html","base":6.6,"ratingIds":["book-790ed68d8cd6","all-summer-in-a-day"],"spineClass":"pb17"},{"id":"book-571926256b13","title":"Доллар и двадцать центов","author":"Ч. Буковски","page":"dollar-and-twenty-cents.html","base":5.5,"ratingIds":["book-571926256b13","dollar-and-twenty-cents"],"spineClass":"pb18"},{"id":"book-0c3e5bf169f2","title":"Штабс-капитан Рыбников","author":"А. Куприн","page":"captain-rybnikov.html","base":5.3,"ratingIds":["book-0c3e5bf169f2","captain-rybnikov"],"spineClass":"pb10"}];
-const shelf=document.getElementById('club-top-eight');
-if(!shelf)return;
-const originalOrder=new Map(ratedBooks.map((b,i)=>[b.id,i]));
-function scoreOrder(votes){
- const aliases=new Map();
- for(const book of ratedBooks)for(const key of book.ratingIds)aliases.set(key,book.id);
- const sums=new Map();
- for(const row of votes){
-   const id=aliases.get(row.book_id),rating=Number(row.rating);
-   if(!id||!Number.isInteger(rating)||rating<1||rating>10)continue;
-   const acc=sums.get(id)||{sum:0,count:0};acc.sum+=rating;acc.count++;sums.set(id,acc);
- }
- return ratedBooks.map(b=>{
-   const v=sums.get(b.id)||{sum:0,count:0};
-   return {...b,score:(b.base+v.sum)/(1+v.count)};
- }).sort((a,b)=>b.score-a.score || originalOrder.get(a.id)-originalOrder.get(b.id));
-}
-function renderTopEight(ordered){
- const nodes=ordered.slice(0,8).map((book,i)=>{
-   const link=document.createElement('a');
-   link.className='pbook '+book.spineClass;
-   link.href=book.page;
-   link.title=book.title+' — '+book.author;
-   link.setAttribute('aria-label',book.title+' — '+book.author+' (рейтинг '+book.score.toFixed(1).replace('.',',')+' из 10)');
-   const title=document.createElement('span');title.className='title';title.textContent=book.title;
-   const author=document.createElement('span');author.className='author';author.textContent=book.author;
-   link.append(title,author);return link;
- });
- shelf.replaceChildren(...nodes);
-}
-// Correct top eight is immediately visible even if Supabase is unavailable.
-renderTopEight(scoreOrder([]));
-(async()=>{
- try{
-   const all=[];
-   for(let offset=0;offset<50000;offset+=1000){
-     const r=await fetch(SB_URL+'/rest/v1/public_book_rating_values?select=book_id,rating',{
-       headers:{...SB_HEADERS,'Range':offset+'-'+(offset+999)}});
-     if(!r.ok)throw Error('Не удалось получить оценки: '+r.status);
-     const rows=await r.json();
-     if(!Array.isArray(rows))throw Error('Некорректный ответ сервера');
-     all.push(...rows);
-     if(rows.length<1000)break;
-   }
-   renderTopEight(scoreOrder(all));
- }catch(e){console.warn('Клубная полка: используются последние базовые оценки',e)}
-})();
-})();
-</script>
+<div id="identity-modal" class="identity-modal">
+ <div class="identity-card">
+  <button class="identity-close" type="button" aria-label="Закрыть">×</button>
+  <div class="identity-kicker">один раз на этом устройстве</div>
+  <h2>Как тебя зовут?</h2>
+  <p>Имя нужно, чтобы твой ответ можно было изменить, а не записывать заново.</p>
+  <label>Имя<input id="first-name" autocomplete="given-name"></label>
+  <label>Фамилия<input id="last-name" autocomplete="family-name"></label>
+  <div id="identity-error"></div>
+  <button class="identity-save" type="button">Продолжить</button>
+ </div>
+</div>
+<script defer src="meeting-rsvp.js"></script>
+<script defer src="unified-ratings.js"></script>
 </body></html>

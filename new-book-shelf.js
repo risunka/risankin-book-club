@@ -19,7 +19,7 @@
   status.addEventListener('change',updateRead);
   if(!window.supabase){loading.textContent='Не удалось загрузить авторизацию. Обнови страницу.';return}
   const client=window.supabase.createClient('https://ucdbshgntaqtojsuzvqb.supabase.co','sb_publishable_4MG1e0_NkmBoFfV4o6-v4g_oAAeeDfv');
-  let user=null,existing=null,recordId=primary;
+  let user=null,existing=null,recordId=primary,ratingId=null;
   try{
     const result=await client.auth.getUser();
     user=result.data?.user||null;
@@ -32,7 +32,9 @@
       client.from('book_ratings').select('book_id,rating').eq('user_id',user.id).in('book_id',ids),
       client.from('book_reviews').select('book_id,review_text').eq('user_id',user.id).in('book_id',ids)
     ]);
-    if(!ratingResult.error){const row=(ratingResult.data||[]).find(r=>r.book_id===recordId)||ratingResult.data?.[0];if(row)rating.value=String(row.rating)}
+    if(ratingResult.error)throw ratingResult.error;
+    const savedRating=(ratingResult.data||[]).find(r=>r.book_id===primary)||ratingResult.data?.[0];
+    if(savedRating){ratingId=savedRating.book_id;rating.value=String(savedRating.rating)}
     if(!reviewResult.error){const row=(reviewResult.data||[]).find(r=>r.book_id===recordId)||reviewResult.data?.[0];if(row)review.value=row.review_text||''}
     updateRead();loading.hidden=true;form.hidden=false;
   }catch(err){loading.textContent='Не удалось загрузить читательскую запись: '+(err?.message||'попробуй позже');return}
@@ -49,7 +51,13 @@
       }else{
         if(existing){const {error}=await client.from('user_books').update({status:desired}).eq('id',existing.id).eq('user_id',user.id);if(error)throw error}
         else{const {data,error}=await client.from('user_books').upsert({user_id:user.id,book_id:primary,status:desired},{onConflict:'user_id,book_id'}).select('id,book_id,status').single();if(error)throw error;existing=data;recordId=data.book_id}
-        if(desired==='read'&&rating.value){const {error}=await client.from('book_ratings').upsert({user_id:user.id,book_id:recordId,rating:Number(rating.value)},{onConflict:'user_id,book_id'});if(error)throw error}
+        if(desired==='read'&&rating.value){
+          const id=ratingId||recordId;
+          const {error}=await client.from('book_ratings').upsert({user_id:user.id,book_id:id,rating:Number(rating.value)},{onConflict:'user_id,book_id'});
+          if(error)throw error;
+          ratingId=id;
+          document.dispatchEvent(new CustomEvent('book-action-saved'));
+        }
         if(desired==='read'&&review.value.trim()){
           const {error}=await client.from('book_reviews').upsert({user_id:user.id,book_id:recordId,review_text:review.value.trim(),display_name:user.user_metadata?.display_name?.trim()||'Читатель'},{onConflict:'user_id,book_id'});
           if(error)throw error;
