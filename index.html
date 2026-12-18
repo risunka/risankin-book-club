@@ -999,16 +999,16 @@ display:grid;grid-template-columns:.75fr 1fr;gap:40px;box-shadow:10px 12px 0 #00
 <section aria-label="Текущие результаты голосования" class="vote-live" id="vote-live" hidden>
 <div class="vote-live-head"><h2>Как голосует<br/>клуб?</h2><div class="vote-live-meta"><b id="voter-count">—</b> участников<br/>проголосовало</div></div>
 <div class="vote-stats-sheet"><div class="vote-columns">
-<div class="vote-board" id="large-results"><h3>Крупная форма</h3><div class="vote-row" data-vote-book="babel-odessa"><span class="vote-name">Одесские рассказы</span><span class="vote-line"><i></i></span><b class="vote-num">0</b></div>
-<div class="vote-row" data-vote-book="gaiman-coraline"><span class="vote-name">Коралина</span><span class="vote-line"><i></i></span><b class="vote-num">0</b></div>
-<div class="vote-row" data-vote-book="kafka-trial"><span class="vote-name">Процесс</span><span class="vote-line"><i></i></span><b class="vote-num">0</b></div>
-<div class="vote-row" data-vote-book="tolstoy-childhood"><span class="vote-name">Детство</span><span class="vote-line"><i></i></span><b class="vote-num">0</b></div>
-<div class="vote-row" data-vote-book="shakespeare-julius-caesar"><span class="vote-name">Юлий Цезарь</span><span class="vote-line"><i></i></span><b class="vote-num">0</b></div></div>
-<div class="vote-board" id="small-results"><h3>Малая форма</h3><div class="vote-row" data-vote-book="joyce-dead"><span class="vote-name">Мёртвые</span><span class="vote-line"><i></i></span><b class="vote-num">0</b></div>
-<div class="vote-row" data-vote-book="lovecraft-dunwich"><span class="vote-name">Ужас Данвича</span><span class="vote-line"><i></i></span><b class="vote-num">0</b></div>
-<div class="vote-row" data-vote-book="mann-clown"><span class="vote-name">Паяц</span><span class="vote-line"><i></i></span><b class="vote-num">0</b></div>
-<div class="vote-row" data-vote-book="brodsky-eclogue-5"><span class="vote-name">Эклога 5-я (летняя)</span><span class="vote-line"><i></i></span><b class="vote-num">0</b></div>
-<div class="vote-row" data-vote-book="borges-tlon"><span class="vote-name">Тлён, Укбар, Орбис Терциус</span><span class="vote-line"><i></i></span><b class="vote-num">0</b></div></div>
+<div class="vote-board" id="large-results"><h3>Крупная форма</h3>
+
+
+
+</div>
+<div class="vote-board" id="small-results"><h3>Малая форма</h3>
+
+
+
+</div>
 </div></div><a class="vote-main-link" href="voting.html">Проголосовать за книги →</a>
 </section>
 <div class="modal" id="book-modal" onclick="if(event.target===this)closeBook()">
@@ -1022,16 +1022,18 @@ display:grid;grid-template-columns:.75fr 1fr;gap:40px;box-shadow:10px 12px 0 #00
 <footer><span>Рисанкин Книжный Клуб</span><span>архив клуба</span></footer>
 </div>
 
+<script src="voting-round.js"></script>
 <script>
 const SB_URL='https://ucdbshgntaqtojsuzvqb.supabase.co';
 const SB_KEY='sb_publishable_4MG1e0_NkmBoFfV4o6-v4g_oAAeeDfv';
 const SB_HEADERS={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"};
 
-const VOTING_ID="next-meeting-2026-11";
-const VOTE_BOOKS={
- large:[['babel-odessa', 'Одесские рассказы'], ['gaiman-coraline', 'Коралина'], ['kafka-trial', 'Процесс'], ['tolstoy-childhood', 'Детство'], ['shakespeare-julius-caesar', 'Юлий Цезарь']],
- small:[['joyce-dead', 'Мёртвые'], ['lovecraft-dunwich', 'Ужас Данвича'], ['mann-clown', 'Паяц'], ['brodsky-eclogue-5', 'Эклога 5-я [летняя]'], ['borges-tlon', 'Тлён, Укбар, Орбис Терциус']]
-};
+for(const [cat,books] of Object.entries(VOTE_BOOKS)){
+ const board=document.getElementById(cat+"-results");
+ for(const [id,,title] of books){
+  board.insertAdjacentHTML("beforeend",`<div class="vote-row" data-vote-book="${id}"><span class="vote-name">${title}</span><span class="vote-line"><i></i></span><b class="vote-num">—</b></div>`);
+ }
+}
 async function loadVoteResults(){
  if(document.getElementById("vote-live")?.hidden!==false)return;
  try{
@@ -1046,7 +1048,7 @@ async function loadVoteResults(){
     document.querySelectorAll(`#${cat}-results [data-vote-book]`).forEach(el=>{
       const n=counts[el.dataset.voteBook]||0;
       el.querySelector(".vote-num").textContent=n;
-      el.querySelector(".vote-line i").style.width=max?(Math.max(4,Math.round(n/max*100))+"%"):"0%";
+      el.querySelector(".vote-line i").style.width=max?(Math.round(n/max*100)+"%"):"0%";
       el.classList.toggle("leader",n===max&&max>0);
     });
   });
@@ -1054,7 +1056,12 @@ async function loadVoteResults(){
    document.getElementById("voter-count").textContent="—";
  }
 }
-document.addEventListener("DOMContentLoaded",()=>{loadVoteResults();});
+watchVoting(()=>{
+ document.getElementById("vote-live").hidden=Date.now()<VOTING_START;
+ document.querySelector(".vote-main-link").textContent=isVotingOpen()
+  ?"Проголосовать до 23 декабря, 23:59 МСК →":"Голосование завершено · посмотреть книги →";
+ loadVoteResults();
+});
 </script>
 
 <div id="identity-modal" class="identity-modal">
