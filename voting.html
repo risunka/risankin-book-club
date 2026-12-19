@@ -67,12 +67,12 @@ h2{font-size:39px}.cards{grid-template-columns:1fr;gap:15px}
 </style></head>
 <body><div class="wrap">
 <nav><b>РКК</b><a href="index.html">← на главную</a></nav>
-<header class="hero"><div class="ey">Новогодний выпуск · выбираем вместе</div><h1>Голосование</h1><p>Выбери по одной книге в каждом разделе.</p><div class="vote-deadline"><b>18–23 декабря 2026</b><span>До 23 декабря, 23:59 МСК</span></div></header>
-<section class="form" data-group="large"><div class="formhead"><h2>Крупная форма</h2><p>Один вариант.</p></div><div class="cards">
+<header class="hero"><div class="ey">Новогодний выпуск · выбираем вместе</div><h1>Голосование</h1><p>Отметь одну или несколько книг в каждом разделе.</p><div class="vote-deadline"><b>18–23 декабря 2026</b><span>До 23 декабря, 23:59 МСК</span></div></header>
+<section class="form" data-group="large"><div class="formhead"><h2>Крупная форма</h2><p>Можно выбрать до пяти книг.</p></div><div class="cards">
 </div><div class="counter">выбрано: <span>0</span></div></section>
-<section class="form" data-group="small"><div class="formhead"><h2>Малая форма</h2><p>Один вариант.</p></div><div class="cards">
+<section class="form" data-group="small"><div class="formhead"><h2>Малая форма</h2><p>Можно выбрать до пяти книг.</p></div><div class="cards">
 </div><div class="counter">выбрано: <span>0</span></div></section>
-<section class="submitbox"><div><h3>Выбор сделан?</h3><p>Голос попадёт в общий результат клуба. До закрытия выбор можно изменить — новый вариант заменит предыдущий.</p><div class="done">Голос сохранён.</div><div data-who=""></div></div><button disabled="" id="save">Сохранить мой выбор</button></section>
+<section class="submitbox"><div><h3>Выбор сделан?</h3><p>Голос попадёт в общий результат клуба. До закрытия выбор можно изменить — сохранится новый набор книг.</p><div class="done">Голос сохранён.</div><div data-who=""></div></div><button disabled="" id="save">Сохранить мой выбор</button></section>
 <footer>Рисанкин Книжный Клуб · голосование</footer>
 <div class="identity-modal" id="identity-modal" onclick="if(event.target===this)closeIdentity()">
 <div class="identity-card">
@@ -101,35 +101,43 @@ async function participantId(fullName){
   const hash=await crypto.subtle.digest("SHA-256",data);
   return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");
 }
-function openIdentity(after){
-  window._afterIdentity=after;
+let continueBallot=false;
+function openIdentity(fromBallot=false){
+  continueBallot=fromBallot;
   document.getElementById("identity-modal").classList.add("show");
   const saved=participantName().split(" ");
   document.getElementById("first-name").value=saved.shift()||"";
   document.getElementById("last-name").value=saved.join(" ")||"";
 }
 function closeIdentity(){document.getElementById("identity-modal").classList.remove("show");}
-function saveIdentity(){
+async function saveIdentity(){
   const f=esc(document.getElementById("first-name").value);
   const l=esc(document.getElementById("last-name").value);
   const err=document.getElementById("identity-error");
   if(!f||!l){err.textContent="Нужны и имя, и фамилия.";return;}
   localStorage.setItem("rkk_participant_name",f+" "+l);
   err.textContent=""; closeIdentity();
-  const fn=window._afterIdentity; window._afterIdentity=null; if(fn) fn(); else loadMyVotes();
-  refreshWho();
+  const fromBallot=continueBallot;
+  const previous=await loadMyVotes(fromBallot);
+  if(!fromBallot||previous===null)return;
+  if(previous===0)await saveVotes();
+  else{
+   done.textContent="Предыдущий выбор загружен. Проверь отметки и сохрани.";
+   done.style.display="block";
+  }
 }
 function refreshWho(){
   document.querySelectorAll("[data-who]").forEach(el=>{
     const n=participantName();
-    el.innerHTML=n ? `Вы: <b>${n}</b> · <button type="button" class="who-change" onclick="openIdentity()">сменить участника</button>` : "";
+    el.innerHTML=n ? 'Вы: <b></b> · <button type="button" class="who-change" onclick="openIdentity()">сменить участника</button>' : "";
+    if(n){el.querySelector("b").textContent=n;el.querySelector("button").disabled=busy;}
   });
 }
 
 for(const group of document.querySelectorAll(".form")){
  const cat=group.dataset.group;
  group.querySelector(".cards").innerHTML=VOTE_BOOKS[cat].map(([id,author,title,desc],i)=>`
-  <label class="book"><input disabled data-book="${id}" type="radio" name="${cat}"/>
+  <label class="book"><input disabled data-book="${id}" type="checkbox" name="${cat}"/>
   <article class="paper"><div class="num">0${i+1}</div><div class="author">${author}</div>
   <div class="title">${title}</div><p class="desc">${desc}</p><span class="mark"></span></article></label>`).join("");
 }
@@ -146,48 +154,60 @@ async function registerParticipantName(pid){
  if(!response.ok)throw new Error("Не удалось сохранить имя участника: "+await response.text());
 }
 
-const boxes=[...document.querySelectorAll('input[type=radio]')];
+const boxes=[...document.querySelectorAll('input[type=checkbox]')];
 const btn=document.querySelector('#save'), done=document.querySelector('.done');
-let busy=false;
+let busy=false, readyName=null;
 function update(){
  const open=isVotingOpen();
  boxes.forEach(b=>b.disabled=busy||!open);
  btn.textContent=!open?(Date.now()<VOTING_START?"Голосование откроется 18 декабря":"Голосование завершено"):busy?"Подожди…":"Сохранить мой выбор";
  if(!open)closeIdentity();
  document.querySelectorAll('.form').forEach(g=>g.querySelector('.counter span').textContent=g.querySelectorAll('input:checked').length);
- btn.disabled=busy||!open||boxes.filter(x=>x.checked).length!==2;
+ const groups=[...document.querySelectorAll('.form')];
+ const needsReload=participantName()&&readyName!==participantName();
+ if(needsReload&&open&&!busy)btn.textContent='Повторить загрузку';
+ btn.disabled=busy||!open||!needsReload&&!groups.every(g=>g.querySelector('input:checked'));
+ const change=document.querySelector('.who-change');
+ if(change)change.disabled=busy;
 }
 boxes.forEach(b=>b.addEventListener('change',()=>{done.style.display='none';update();}));
 
-async function loadMyVotes(){
- refreshWho(); boxes.forEach(b=>b.checked=false); if(!participantName()){update();return;}
- busy=true; update();
+async function loadMyVotes(keepDraft=false){
+ const name=participantName();
+ readyName=null; done.style.display='none';
+ if(!keepDraft) boxes.forEach(b=>b.checked=false);
+ if(!name){refreshWho();update();return null;}
+ busy=true; refreshWho(); update();
  try{
-  const pid=await participantId(participantName());
+  const pid=await participantId(name);
   const r=await fetch(`${SB_URL}/rest/v1/book_votes?participant_id=eq.${pid}&voting_id=eq.${VOTING_ID}&select=book_id`,{headers:SB_HEADERS});
   if(!r.ok) throw new Error(await r.text());
   const selected=new Set((await r.json()).map(x=>x.book_id));
-  boxes.forEach(b=>b.checked=selected.has(b.dataset.book)); update();
- }catch(e){console.warn(e);}finally{busy=false;update();}
+  boxes.forEach(b=>b.checked=selected.has(b.dataset.book)||(keepDraft&&b.checked));
+  readyName=name;
+  return selected.size;
+ }catch(e){
+  done.textContent="Не удалось загрузить сохранённый выбор. Нажми «Повторить загрузку».";
+  done.style.display="block"; console.warn(e);
+  return null;
+ }finally{busy=false;update();}
 }
 async function saveVotes(){
  update(); if(btn.disabled)return;
- if(!participantName()){openIdentity(saveVotes);return;}
+ const name=participantName();
+ if(!name){openIdentity(true);return;}
+ // If the previous read failed, reload without overwriting an unseen ballot.
+ if(readyName!==name){await loadMyVotes(true);return;}
  busy=true; update();
  try{
-  const pid=await participantId(participantName());
+  const pid=await participantId(name);
   if(!isVotingOpen())return;
-  let r=await fetch(`${SB_URL}/rest/v1/book_votes?participant_id=eq.${pid}&voting_id=eq.${VOTING_ID}`,{method:"DELETE",headers:SB_HEADERS});
+  const choices=cat=>boxes.filter(b=>b.checked&&b.name===cat).map(b=>b.dataset.book);
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/save_dec26_book_choices`,{
+   method:"POST",headers:SB_HEADERS,
+   body:JSON.stringify({p_participant_id:pid,p_large:choices("large"),p_small:choices("small")})
+  });
   if(!r.ok) throw new Error(await r.text());
-  const rows=boxes.filter(b=>b.checked).map(b=>({
-   participant_id:pid,voting_id:VOTING_ID,
-   category:b.closest(".form").dataset.group,book_id:b.dataset.book
-  }));
-  if(isVotingOpen()){
-   r=await fetch(`${SB_URL}/rest/v1/book_votes`,{method:"POST",headers:SB_HEADERS,body:JSON.stringify(rows)});
-   if(!r.ok) throw new Error(await r.text());
-  }
-  else return;
   // A name write failure must not incorrectly report that the vote failed.
   let nameSaved=true;
   try{await registerParticipantName(pid);}catch(e){nameSaved=false;console.warn(e);}
